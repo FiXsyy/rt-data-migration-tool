@@ -1,8 +1,11 @@
 const SCRIPTS = {
-    dexie: 'https://unpkg.com/dexie@3.2.2',
-    exportImport: 'https://unpkg.com/dexie-export-import@1.0.3',
+    dexie: 'https://unpkg.com/dexie@4.4.7',
+    exportImport: 'https://unpkg.com/dexie-export-import@4.4.2',
 };
 
+
+// imports the specified module and adds to cache
+// skips import if already in cache
 const _scriptCache = new Map();
 function loadScript(src) {
     if (!_scriptCache.has(src)) {
@@ -17,6 +20,9 @@ function loadScript(src) {
     return _scriptCache.get(src);
 }
 
+
+// checks if dexie modules are imported
+// if not: imports them
 let _dexieReady;
 function ensureDexie() {
     return _dexieReady ??= (async () => {
@@ -25,13 +31,14 @@ function ensureDexie() {
     })();
 }
 
-export async function exportIDB(theDBName) {
+
+async function exportIDB(dbName = "rhythm_typer") {
     // ensure that dexie modules are imported
     await ensureDexie();
 
     // create dexie connection, export db into a blob
     // create a blob URI, and download it into a file
-    const db = new Dexie(theDBName);
+    const db = new Dexie(dbName);
     try {
         await db.open();
         const theBlob = await db.export();
@@ -40,19 +47,20 @@ export async function exportIDB(theDBName) {
         const url = URL.createObjectURL(theBlob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${theDBName}_${timestamp}.json`;
+        a.download = `${dbName}_${timestamp}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-        return { db: theDBName, bytes: theBlob.size };
+        return { db: dbName, bytes: theBlob.size };
     } finally {
         db.close();
     }
 }
 
-export async function importIDB(options = { overwriteValues: true }) {
+
+async function importIDB(options = { overwriteValues: true }) {
     // open file picker and get file from user
     const input = document.createElement('input');
     input.type = 'file';
