@@ -18,7 +18,7 @@ Rhythm Typer one-liner IndexedDB browser console tool, made for exporting/import
 
 2. Import the functions from the repo into your devtools console:
 ```js
-const { exportScoresIDB, exportMapsIDB, importIDB } = await import('https://cdn.jsdelivr.net/gh/FiXsyy/rt-idb-tools@v1.0.1/rt-idb-tools.js');
+const { exportScoresIDB, exportMapsIDB, importIDB } = await import('https://cdn.jsdelivr.net/gh/FiXsyy/rt-idb-tools@v1.0.2/rt-idb-tools.js');
 ```
 
 ### How to export and import IndexedDB data:
@@ -35,7 +35,7 @@ Export a file containing all of the maps data:
 await exportMapsIDB();
 ```
 
-Import the files back into rhythm typer using a file picker:
+Import the files back into rhythm typer using a file picker (shows a button that opens a file picker):
 ```js
 await importIDB();
 ```
