@@ -1,5 +1,5 @@
 const SCRIPTS = {
-    dexie: 'https://cdn.jsdelivr.net/npm/dexie@4.4.7',
+    dexie: 'https://cdn.jsdelivr.net/npm/dexie@4.4.7/dist/dexie.min.js',
     exportImport: 'https://cdn.jsdelivr.net/npm/dexie-export-import@4.4.2',
 };
 
@@ -25,14 +25,22 @@ function loadScript(src) {
 // -- this is such a stupid thing, why is the max buffer hardcoded...
 // -- insane things I have to do for all this to work ;-;
 async function loadPatchedExportImport() {
-    const res = await fetch(SCRIPTS.exportImport);
-    if (!res.ok) throw new Error(`Failed to fetch ${SCRIPTS.exportImport}`);
+    const src = `${SCRIPTS.exportImport}/dist/dexie-export-import.js`;
+    const res = await fetch(src, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`Failed to fetch ${src}: HTTP ${res.status}`);
     const code = await res.text();
 
-    const target = 'clarinet.MAX_BUFFER_LENGTH = 10 * 1024 * 1024;';
-    if (!code.includes(target)) throw new Error('Patch target not found');
+    const target = /(MAX_BUFFER_LENGTH\s*=\s*)10\s*\*\s*1024\s*\*\s*1024/;
+    if (!target.test(code)) {
+        console.log({
+            url: res.url,
+            length: code.length,
+            mentions: code.match(/.{0,40}MAX_BUFFER_LENGTH.{0,60}/g),
+        });
+        throw new Error('Patch target not found');
+    }
 
-    const patched = code.replace(target, 'clarinet.MAX_BUFFER_LENGTH = 200 * 1024 * 1024;');
+    const patched = code.replace(target, '$1200 * 1024 * 1024').replace(/\/\/# sourceMappingURL=.*$/m, '');
     const url = URL.createObjectURL(new Blob([patched], { type: 'text/javascript' }));
     try {
         await loadScript(url);
@@ -95,24 +103,42 @@ export async function exportMapsIDB() {
 }
 
 
-export async function importIDB(import_options = {}) {
-    // open file picker and get file from user
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = '.json,application/json';
-    input.style.display = 'none';
+function pickFileWithButton() {
+    return new Promise((resolve) => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json,application/json';
 
-    const file = await new Promise((resolve) => {
-        input.onchange = () => resolve(input.files[0] || null);
-        input.oncancel = () => resolve(null);
-        input.click();
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Select backup file';
+        button.style.cssText = `
+            background-color: red;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2147483647;
+            padding: 16px 32px;
+            font-size: 18px;
+            cursor: pointer;
+        `;
+
+        button.onclick = () => input.click();
+        input.onchange = () => {
+            const file = input.files[0];
+            if (!file) return;
+            button.remove();
+            resolve(file);
+        };
+
+        document.body.appendChild(button);
     });
-    input.remove();
+}
 
-    if (!file) {
-        console.warn('No file was selected');
-        return { ok: false, reason: 'cancelled' };
-    }
+
+export async function importIDB(import_options = {}) {
+    const file = await pickFileWithButton();
 
     // ensure that dexie modules are imported
     await ensureDexie();
