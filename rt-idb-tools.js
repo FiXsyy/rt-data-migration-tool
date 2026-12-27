@@ -97,7 +97,7 @@ export async function importIDB(options = { overwriteValues: true }) {
     await ensureDexie();
 
     // import dexie from file
-    const db = await Dexie.import(file, options);
+    const db = await Dexie.import(file, {...options, chunkSizeBytes: 100 * 1024 * 1024});
     try {
         return { ok: true, name: file.name, bytes: file.size, db: db.name };
     } finally {
