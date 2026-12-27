@@ -32,16 +32,20 @@ function ensureDexie() {
 }
 
 
-async function exportIDB(dbName = "rhythm_typer") {
+async function _exportIDB(dbName, chunkSize = 1) {
     // ensure that dexie modules are imported
     await ensureDexie();
 
-    // create dexie connection, export db into a blob
+    // create dexie connection, export db into a blob chunk by chunk
     // create a blob URI, and download it into a file
     const db = new Dexie(dbName);
     try {
         await db.open();
-        const theBlob = await db.export();
+
+        // set records per chunk to given value
+        const theBlob = await db.export({
+            numRowsPerChunk: chunkSize
+        });
 
         const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
         const url = URL.createObjectURL(theBlob);
@@ -60,7 +64,17 @@ async function exportIDB(dbName = "rhythm_typer") {
 }
 
 
-async function importIDB(options = { overwriteValues: true }) {
+export async function exportScoresIDB() {
+    return await _exportIDB("rhythm_typer", 500);
+}
+
+
+export async function exportMapsIDB() {
+    return await _exportIDB("rhythm_typer_beatmaps", 1);
+}
+
+
+export async function importIDB(options = { overwriteValues: true }) {
     // open file picker and get file from user
     const input = document.createElement('input');
     input.type = 'file';
