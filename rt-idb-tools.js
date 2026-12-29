@@ -103,6 +103,7 @@ export async function exportMapsIDB() {
 }
 
 
+// prompts user to select a file using a button
 function pickFileWithButton() {
     return new Promise((resolve) => {
         const input = document.createElement('input');
@@ -138,22 +139,33 @@ function pickFileWithButton() {
 
 
 export async function importIDB(import_options = {}) {
+    // prompt user to select a file
     const file = await pickFileWithButton();
 
     // ensure that dexie modules are imported
     await ensureDexie();
 
-    // makes an import options object
-    const opts = {
-        overwriteValues: true,
-        chunkSizeBytes: 100 * 1024 * 1024,
-        ...import_options,
-    };
+    // get database name from file metadata
+    const meta = await DexieExportImport.peakImportFile(file);
+    const name = meta.data.databaseName;
 
-    // import dexie from file
-    const db = await Dexie.import(file, opts);
+    // check if database exists
+    if (!(await Dexie.exists(name))) {
+        throw new Error(`${name} database does not exist! Couldn't import into it.`);
+    }
+
+    // open database and import file into it
+    const db = new Dexie(name);
     try {
-        return { ok: true, name: file.name, bytes: file.size, db: db.name };
+        await db.open();
+        await db.import(file, {
+            overwriteValues: true,
+            acceptVersionDiff: true,
+            acceptMissingTables: true,
+            chunkSizeBytes: 100 * 1024 * 1024,
+            ...import_options,
+        })
+        return { ok: true, name: file.name, bytes: file.size, db: name };
     } finally {
         db.close();
     }
