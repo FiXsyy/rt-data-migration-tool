@@ -1,6 +1,6 @@
 # RT IndexedDB Data Migration Tool
 
-[![Latest Release](https://img.shields.io/badge/Latest-v1.0.2-green)](https://github.com/FiXsyy/rt-data-migration-tool/releases/tag/v1.0.2)
+[![Latest Release](https://img.shields.io/badge/Latest-v1.0.3-green)](https://github.com/FiXsyy/rt-data-migration-tool/releases/tag/v1.0.3)
 [![MIT License](https://img.shields.io/badge/License-MIT-green.svg)](https://choosealicense.com/licenses/mit/)
 [![Rhythm Typer Website](https://img.shields.io/badge/Play-Rhythm_Typer-purple?logo=googlechrome&logoColor=white&color=%23852fc8)](https://rhythmtyper.net/)
 [![Discord Server](https://img.shields.io/discord/1394764409913741342?label=Discord&logo=discord&logoColor=white&color=5865F2)](https://discord.gg/mgrE9Raf6Y)
@@ -12,7 +12,7 @@ Export your replays, scores, and maps out of your old client to your new one!
 
 ### Importing the tools into your browser:
 ```js
-const { exportScoresIDB, exportMapsIDB, importIDB } = await import('https://cdn.jsdelivr.net/gh/FiXsyy/rt-idb-tools@v1.0.2/rt-idb-tools.js');
+const { exportScoresIDB, exportMapsIDB, importIDB } = await import('https://cdn.jsdelivr.net/gh/FiXsyy/rt-idb-tools@v1.0.3/rt-idb-tools.js');
 ```
 
 ### Tools list:
@@ -38,7 +38,7 @@ await importIDB();
 3. Head into the **Console** tab
 4. Copy and paste the code below into the console and press enter:
 ```js
-const { exportScoresIDB, exportMapsIDB, importIDB } = await import('https://cdn.jsdelivr.net/gh/FiXsyy/rt-idb-tools@v1.0.2/rt-idb-tools.js');
+const { exportScoresIDB, exportMapsIDB, importIDB } = await import('https://cdn.jsdelivr.net/gh/FiXsyy/rt-idb-tools@v1.0.3/rt-idb-tools.js');
 ```
 > [!WARNING]
 > If you haven't done it before on this browser you may need to input `allow pasting` into the console!
