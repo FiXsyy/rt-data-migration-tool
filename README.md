@@ -12,7 +12,7 @@ Export your replays, scores, and maps out of your old client to your new one!
 
 ### Importing the tools into your browser:
 ```js
-const { exportScoresIDB, exportMapsIDB, importIDB } = await import('https://cdn.jsdelivr.net/gh/FiXsyy/rt-idb-tools@v1.0.3/rt-idb-tools.js');
+const { exportScoresIDB, exportMapsIDB, importIDB } = await import('https://cdn.jsdelivr.net/gh/FiXsyy/rt-data-migration-toolv1.0.3/rt-idb-tools.js');
 ```
 
 ### Tools list:
@@ -38,7 +38,7 @@ await importIDB();
 3. Head into the **Console** tab
 4. Copy and paste the code below into the console and press enter:
 ```js
-const { exportScoresIDB, exportMapsIDB, importIDB } = await import('https://cdn.jsdelivr.net/gh/FiXsyy/rt-idb-tools@v1.0.3/rt-idb-tools.js');
+const { exportScoresIDB, exportMapsIDB, importIDB } = await import('https://cdn.jsdelivr.net/gh/FiXsyy/rt-data-migration-toolv1.0.3/rt-idb-tools.js');
 ```
 > [!WARNING]
 > If you haven't done it before on this browser you may need to input `allow pasting` into the console!
